@@ -36,13 +36,27 @@ export const formatDate = (iso: string) =>
     year: "numeric",
   });
 
-// Degradados por categoría: sirven de "portada" sin copiar imágenes de los medios.
-export const categoryGradient: Record<Category, string> = {
-  Astronomía: "from-indigo-900 via-blue-800 to-violet-700",
-  Biología: "from-emerald-800 via-teal-700 to-lime-600",
-  Física: "from-sky-900 via-blue-700 to-cyan-500",
-  Salud: "from-rose-800 via-pink-700 to-orange-500",
-  Tecnología: "from-slate-900 via-slate-700 to-blue-600",
-  Clima: "from-cyan-800 via-sky-600 to-emerald-500",
-  Ciencia: "from-blue-950 via-blue-700 to-sky-500",
+// Espectro: cada disciplina tiene un color (variable CSS) y una "longitud de onda" decorativa.
+export const spectrum: Record<Category, { color: string; nm: string; blurb: string }> = {
+  Astronomía: {
+    color: "var(--spec-astronomia)",
+    nm: "400 nm",
+    blurb: "Galaxias, planetas y misiones",
+  },
+  Física: { color: "var(--spec-fisica)", nm: "470 nm", blurb: "Materia, energía y lo cuántico" },
+  Clima: { color: "var(--spec-clima)", nm: "500 nm", blurb: "Océanos, hielo y ecosistemas" },
+  Biología: { color: "var(--spec-biologia)", nm: "530 nm", blurb: "Especies, genes y evolución" },
+  Tecnología: { color: "var(--spec-tecnologia)", nm: "590 nm", blurb: "IA, robots y dispositivos" },
+  Salud: { color: "var(--spec-salud)", nm: "650 nm", blurb: "Cuerpo, mente y medicina" },
+  Ciencia: { color: "var(--spec-ciencia)", nm: "—", blurb: "Ciencia en general" },
 };
+
+/** Categorías con tarjeta propia, en orden de longitud de onda (de violeta a rojo). */
+export const spectrumCategories: Category[] = [
+  "Astronomía",
+  "Física",
+  "Clima",
+  "Biología",
+  "Tecnología",
+  "Salud",
+];
