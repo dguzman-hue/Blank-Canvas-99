@@ -1,93 +1,140 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+import { PageShell } from "@/components/site";
+import { articles, categories, categoryGradient, formatDate, type Category } from "@/data/articles";
+
+type Search = { categoria?: Category | undefined };
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): Search => ({
+    categoria: categories.find((c) => c === search["categoria"]),
+  }),
   head: () => ({
     meta: [
-      { title: "Nórdica — Haz crecer tu idea" },
-      { name: "description", content: "Nórdica te ayuda a lanzar, medir y hacer crecer tu negocio con herramientas simples." },
-      { property: "og:title", content: "Nórdica — Haz crecer tu idea" },
-      { property: "og:description", content: "Lanza, mide y crece con herramientas simples." },
+      { title: "Cienciario — Noticias de ciencia" },
+      {
+        name: "description",
+        content:
+          "Noticias de astronomía, biología, física, salud, tecnología y clima, explicadas con claridad.",
+      },
+      { property: "og:title", content: "Cienciario — Noticias de ciencia" },
+      { property: "og:description", content: "Ciencia explicada con claridad." },
     ],
   }),
   component: Index,
 });
 
-const features = [
-  { n: "01", t: "Lanza rápido", d: "Pasa de la idea a algo real en días, no en meses." },
-  { n: "02", t: "Mide lo que importa", d: "Paneles claros que muestran qué funciona y qué no." },
-  { n: "03", t: "Crece con confianza", d: "Escala con un equipo que te acompaña en cada paso." },
-];
-
-const plans = [
-  { name: "Básico", price: "$0", d: "Para empezar a explorar.", items: ["1 proyecto", "Soporte por correo", "Analítica básica"] },
-  { name: "Pro", price: "$29", d: "Para equipos en crecimiento.", items: ["Proyectos ilimitados", "Soporte prioritario", "Analítica avanzada"], hl: true },
-  { name: "Empresa", price: "A medida", d: "Para organizaciones grandes.", items: ["Todo lo de Pro", "Gestor dedicado", "Acuerdos de servicio"] },
-];
+function Cover({ category, className = "" }: { category: Category; className?: string }) {
+  return (
+    <div
+      className={`bg-gradient-to-br ${categoryGradient[category]} ${className}`}
+      aria-hidden="true"
+    />
+  );
+}
 
 function Index() {
+  const { categoria } = Route.useSearch();
+  const list = categoria ? articles.filter((a) => a.category === categoria) : articles;
+  const featured = !categoria ? articles.find((a) => a.featured) : undefined;
+  const rest = featured ? list.filter((a) => a.slug !== featured.slug) : list;
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <span className="font-display text-2xl">hola</span>
-        <nav className="hidden gap-8 text-sm text-muted-foreground sm:flex">
-          <a href="#servicios" className="hover:text-foreground">Servicios</a>
-          <a href="#planes" className="hover:text-foreground">Planes</a>
-          <a href="#contacto" className="hover:text-foreground">Contacto</a>
-        </nav>
-        <a href="#contacto" className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">Empezar</a>
-      </header>
-
-      <section className="mx-auto max-w-6xl px-6 pb-24 pt-16 sm:pt-28">
-        <p className="mb-6 text-sm uppercase tracking-[0.2em] text-accent-foreground">Prueba de conexión · GitHub</p>
-        <h1 className="font-display max-w-4xl text-5xl leading-[1.05] sm:text-7xl">
-          Haz crecer tu idea con <em className="text-primary">calma</em> y claridad.
-        </h1>
-        <p className="mt-8 max-w-xl text-lg text-muted-foreground">
-          Herramientas simples para lanzar, medir y escalar tu negocio sin ruido ni complicaciones.
-        </p>
-        <div className="mt-10 flex flex-wrap gap-4">
-          <a href="#planes" className="rounded-full bg-primary px-7 py-3 font-medium text-primary-foreground">Ver planes</a>
-          <a href="#servicios" className="rounded-full border border-foreground/20 px-7 py-3 font-medium">Saber más</a>
-        </div>
-      </section>
-
-      <section id="servicios" className="border-y border-border bg-secondary">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-3">
-          {features.map((f) => (
-            <div key={f.n}>
-              <span className="font-display text-4xl text-primary">{f.n}</span>
-              <h3 className="mt-4 text-xl font-semibold">{f.t}</h3>
-              <p className="mt-2 text-muted-foreground">{f.d}</p>
-            </div>
+    <PageShell>
+      <main className="mx-auto max-w-6xl px-6 pt-10">
+        <div className="mb-10 flex flex-wrap gap-2">
+          <Link
+            to="/"
+            search={{}}
+            className={`rounded-full border px-4 py-1.5 text-sm ${!categoria ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-secondary"}`}
+          >
+            Todas
+          </Link>
+          {categories.map((c) => (
+            <Link
+              key={c}
+              to="/"
+              search={{ categoria: c }}
+              className={`rounded-full border px-4 py-1.5 text-sm ${categoria === c ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-secondary"}`}
+            >
+              {c}
+            </Link>
           ))}
         </div>
-      </section>
 
-      <section id="planes" className="mx-auto max-w-6xl px-6 py-24">
-        <h2 className="font-display text-4xl sm:text-5xl">Planes simples</h2>
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {plans.map((p) => (
-            <div key={p.name} className={`rounded-2xl border p-8 ${p.hl ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>
-              <h3 className="text-lg font-semibold">{p.name}</h3>
-              <p className="font-display mt-4 text-4xl">{p.price}{p.price.startsWith("$") && <span className="text-base opacity-70">/mes</span>}</p>
-              <p className="mt-2 opacity-80">{p.d}</p>
-              <ul className="mt-6 space-y-2 text-sm">
-                {p.items.map((i) => <li key={i}>— {i}</li>)}
-              </ul>
+        {featured && (
+          <Link
+            to="/noticia/$slug"
+            params={{ slug: featured.slug }}
+            className="group mb-16 grid overflow-hidden rounded-3xl border border-border bg-card md:grid-cols-2"
+          >
+            <Cover category={featured.category} className="min-h-64 md:min-h-96" />
+            <div className="flex flex-col justify-center p-8 sm:p-12">
+              <p className="text-xs uppercase tracking-[0.2em] text-accent-foreground">
+                Destacada · {featured.category}
+              </p>
+              <h1 className="font-display mt-4 text-4xl leading-tight group-hover:text-primary sm:text-5xl">
+                {featured.title}
+              </h1>
+              <p className="mt-4 text-muted-foreground">{featured.excerpt}</p>
+              <p className="mt-6 text-sm text-muted-foreground">
+                {formatDate(featured.date)} · {featured.readMinutes} min de lectura
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
+          </Link>
+        )}
 
-      <section id="contacto" className="mx-auto max-w-6xl px-6 pb-24">
-        <div className="rounded-3xl bg-foreground px-8 py-16 text-center text-background sm:px-16">
-          <h2 className="font-display text-4xl sm:text-5xl">¿Listo para empezar?</h2>
-          <p className="mx-auto mt-4 max-w-md opacity-75">Escríbenos y te respondemos en menos de 24 horas.</p>
-          <a href="mailto:hola@nordica.com" className="mt-8 inline-block rounded-full bg-primary px-7 py-3 font-medium text-primary-foreground">hola@nordica.com</a>
-        </div>
-      </section>
+        {categoria && <h1 className="font-display mb-8 text-5xl">{categoria}</h1>}
 
-      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">© 2026 Nórdica. Todos los derechos reservados.</footer>
-    </div>
+        {rest.length === 0 ? (
+          <p className="py-16 text-center text-muted-foreground">
+            Todavía no hay noticias en esta categoría.
+          </p>
+        ) : (
+          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {rest.map((a) => (
+              <Link key={a.slug} to="/noticia/$slug" params={{ slug: a.slug }} className="group">
+                <Cover category={a.category} className="aspect-[16/10] rounded-2xl" />
+                <p className="mt-4 text-xs uppercase tracking-[0.2em] text-accent-foreground">
+                  {a.category}
+                </p>
+                <h2 className="font-display mt-2 text-2xl leading-snug group-hover:text-primary">
+                  {a.title}
+                </h2>
+                <p className="mt-2 text-sm text-muted-foreground">{a.excerpt}</p>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  {formatDate(a.date)} · {a.readMinutes} min
+                </p>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        <section
+          id="boletin"
+          className="mt-24 rounded-3xl bg-foreground px-8 py-14 text-center text-background sm:px-16"
+        >
+          <h2 className="font-display text-4xl">El boletín semanal de ciencia</h2>
+          <p className="mx-auto mt-3 max-w-md opacity-75">
+            Una selección de las noticias más importantes, cada viernes.
+          </p>
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
+          >
+            <input
+              type="email"
+              required
+              placeholder="tu@correo.com"
+              className="flex-1 rounded-full bg-background px-5 py-3 text-foreground outline-none"
+            />
+            <button className="rounded-full bg-primary px-6 py-3 font-medium text-primary-foreground">
+              Suscribirme
+            </button>
+          </form>
+          <p className="mt-3 text-xs opacity-60">Formulario de ejemplo: todavía no envía datos.</p>
+        </section>
+      </main>
+    </PageShell>
   );
 }
