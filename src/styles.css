@@ -282,3 +282,102 @@
     animation: none;
   }
 }
+
+/* Ilustraciones de noticias: cada tipo se mueve a su manera */
+.spin {
+  transform-box: view-box;
+  animation: orbit 40s linear infinite;
+}
+
+.spin.orb-rev {
+  animation-direction: reverse;
+}
+
+.float,
+.grow,
+.ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.grow {
+  transform-origin: bottom;
+  animation: grow 4s ease-in-out infinite;
+}
+
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.ripple {
+  animation: ripple 4.5s ease-out infinite;
+}
+
+.blink {
+  animation: blink 3.4s ease-in-out infinite;
+}
+
+.flow {
+  animation: flow 5s linear infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(-5px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes grow {
+  0%,
+  100% {
+    transform: scaleY(0.82);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes flow {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .float,
+  .grow,
+  .ripple,
+  .blink,
+  .flow {
+    animation: none;
+  }
+}
