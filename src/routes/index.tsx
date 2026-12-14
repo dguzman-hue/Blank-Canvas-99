@@ -1,113 +1,153 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
 import { PageShell } from "@/components/site";
-import { articles, categories, categoryGradient, formatDate, type Category } from "@/data/articles";
+import {
+  categories,
+  categoryGradient,
+  formatDate,
+  news,
+  sources,
+  type Category,
+  type NewsItem,
+  type Source,
+} from "@/data/news";
 
-type Search = { categoria?: Category | undefined };
+type Search = { categoria?: Category | undefined; fuente?: Source | undefined };
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): Search => ({
     categoria: categories.find((c) => c === search["categoria"]),
+    fuente: sources.find((s) => s === search["fuente"]),
   }),
   head: () => ({
     meta: [
-      { title: "Cienciario — Noticias de ciencia" },
+      { title: "Cienciario — Noticias de ciencia desde Chile" },
       {
         name: "description",
         content:
-          "Noticias de astronomía, biología, física, salud, tecnología y clima, explicadas con claridad.",
+          "Índice de las últimas noticias de ciencia y tecnología de BioBioChile, La Tercera y Emol.",
       },
-      { property: "og:title", content: "Cienciario — Noticias de ciencia" },
-      { property: "og:description", content: "Ciencia explicada con claridad." },
+      { property: "og:title", content: "Cienciario — Noticias de ciencia desde Chile" },
+      {
+        property: "og:description",
+        content: "Lo último en ciencia desde Chile, con enlace a cada fuente.",
+      },
     ],
   }),
   component: Index,
 });
 
-function Cover({ category, className = "" }: { category: Category; className?: string }) {
+function ExternalLink({
+  item,
+  className,
+  children,
+}: {
+  item: NewsItem;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div
-      className={`bg-gradient-to-br ${categoryGradient[category]} ${className}`}
-      aria-hidden="true"
-    />
+    <a href={item.url} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
+    </a>
   );
 }
 
+function chip(active: boolean) {
+  return `rounded-full border px-4 py-1.5 text-sm ${active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-secondary"}`;
+}
+
 function Index() {
-  const { categoria } = Route.useSearch();
-  const list = categoria ? articles.filter((a) => a.category === categoria) : articles;
-  const featured = !categoria ? articles.find((a) => a.featured) : undefined;
-  const rest = featured ? list.filter((a) => a.slug !== featured.slug) : list;
+  const { categoria, fuente } = Route.useSearch();
+  const list = news.filter(
+    (n) => (!categoria || n.category === categoria) && (!fuente || n.source === fuente),
+  );
+  const featured = list[0];
+  const rest = list.slice(1);
 
   return (
     <PageShell>
       <main className="mx-auto max-w-6xl px-6 pt-10">
-        <div className="mb-10 flex flex-wrap gap-2">
-          <Link
-            to="/"
-            search={{}}
-            className={`rounded-full border px-4 py-1.5 text-sm ${!categoria ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-secondary"}`}
-          >
+        <div className="flex flex-wrap gap-2">
+          <Link to="/" search={{ fuente }} className={chip(!categoria)}>
             Todas
           </Link>
           {categories.map((c) => (
             <Link
               key={c}
               to="/"
-              search={{ categoria: c }}
-              className={`rounded-full border px-4 py-1.5 text-sm ${categoria === c ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-secondary"}`}
+              search={{ categoria: c, fuente }}
+              className={chip(categoria === c)}
             >
               {c}
             </Link>
           ))}
         </div>
-
-        {featured && (
-          <Link
-            to="/noticia/$slug"
-            params={{ slug: featured.slug }}
-            className="group mb-16 grid overflow-hidden rounded-3xl border border-border bg-card md:grid-cols-2"
-          >
-            <Cover category={featured.category} className="min-h-64 md:min-h-96" />
-            <div className="flex flex-col justify-center p-8 sm:p-12">
-              <p className="text-xs uppercase tracking-[0.2em] text-accent-foreground">
-                Destacada · {featured.category}
-              </p>
-              <h1 className="font-display mt-4 text-4xl leading-tight group-hover:text-primary sm:text-5xl">
-                {featured.title}
-              </h1>
-              <p className="mt-4 text-muted-foreground">{featured.excerpt}</p>
-              <p className="mt-6 text-sm text-muted-foreground">
-                {formatDate(featured.date)} · {featured.readMinutes} min de lectura
-              </p>
-            </div>
+        <div className="mb-10 mt-3 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm text-muted-foreground">Fuente:</span>
+          <Link to="/" search={{ categoria }} className={chip(!fuente)}>
+            Todas
           </Link>
-        )}
+          {sources.map((s) => (
+            <Link key={s} to="/" search={{ categoria, fuente: s }} className={chip(fuente === s)}>
+              {s}
+            </Link>
+          ))}
+        </div>
 
-        {categoria && <h1 className="font-display mb-8 text-5xl">{categoria}</h1>}
-
-        {rest.length === 0 ? (
+        {!featured ? (
           <p className="py-16 text-center text-muted-foreground">
-            Todavía no hay noticias en esta categoría.
+            No hay noticias con ese filtro por ahora.
           </p>
         ) : (
-          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {rest.map((a) => (
-              <Link key={a.slug} to="/noticia/$slug" params={{ slug: a.slug }} className="group">
-                <Cover category={a.category} className="aspect-[16/10] rounded-2xl" />
-                <p className="mt-4 text-xs uppercase tracking-[0.2em] text-accent-foreground">
-                  {a.category}
+          <>
+            <ExternalLink
+              item={featured}
+              className="group mb-16 grid overflow-hidden rounded-3xl border border-border bg-card md:grid-cols-2"
+            >
+              <div
+                className={`min-h-64 bg-gradient-to-br md:min-h-80 ${categoryGradient[featured.category]}`}
+                aria-hidden="true"
+              />
+              <div className="flex flex-col justify-center p-8 sm:p-12">
+                <p className="text-xs uppercase tracking-[0.2em] text-accent-foreground">
+                  Lo más reciente · {featured.category}
                 </p>
-                <h2 className="font-display mt-2 text-2xl leading-snug group-hover:text-primary">
-                  {a.title}
-                </h2>
-                <p className="mt-2 text-sm text-muted-foreground">{a.excerpt}</p>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  {formatDate(a.date)} · {a.readMinutes} min
+                <h1 className="font-display mt-4 text-4xl leading-tight group-hover:text-primary sm:text-5xl">
+                  {featured.title}
+                </h1>
+                {featured.summary && (
+                  <p className="mt-4 text-muted-foreground">{featured.summary}</p>
+                )}
+                <p className="mt-6 text-sm text-muted-foreground">
+                  {featured.source} · {formatDate(featured.date)}
                 </p>
-              </Link>
-            ))}
-          </div>
+                <p className="mt-2 text-sm font-medium text-primary">Leer en {featured.source} ↗</p>
+              </div>
+            </ExternalLink>
+
+            <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {rest.map((n) => (
+                <ExternalLink key={n.url} item={n} className="group block">
+                  <div
+                    className={`h-2 rounded-full bg-gradient-to-r ${categoryGradient[n.category]}`}
+                    aria-hidden="true"
+                  />
+                  <p className="mt-4 text-xs uppercase tracking-[0.2em] text-accent-foreground">
+                    {n.category}
+                  </p>
+                  <h2 className="font-display mt-2 text-2xl leading-snug group-hover:text-primary">
+                    {n.title}
+                  </h2>
+                  {n.summary && <p className="mt-2 text-sm text-muted-foreground">{n.summary}</p>}
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    {n.source} · {formatDate(n.date)} · <span className="text-primary">Leer ↗</span>
+                  </p>
+                </ExternalLink>
+              ))}
+            </div>
+          </>
         )}
 
         <section
