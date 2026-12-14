@@ -30,7 +30,8 @@
  */
 
 @theme inline {
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-sans: "Inter", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -58,6 +59,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-spec-astronomia: var(--spec-astronomia);
+  --color-spec-fisica: var(--spec-fisica);
+  --color-spec-clima: var(--spec-clima);
+  --color-spec-biologia: var(--spec-biologia);
+  --color-spec-tecnologia: var(--spec-tecnologia);
+  --color-spec-salud: var(--spec-salud);
+  --color-spec-ciencia: var(--spec-ciencia);
   --color-ring-offset-background: var(--background);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -75,26 +83,34 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.975 0.012 85);
-  --foreground: oklch(0.22 0.02 60);
-  --card: oklch(0.99 0.006 85);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.55 0.17 255);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.94 0.02 85);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.48 0.02 60);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.45 0.15 255);
+  color-scheme: dark;
+  --radius: 1rem;
+  --spec-astronomia: oklch(0.703 0.164 287);
+  --spec-fisica: oklch(0.791 0.126 234);
+  --spec-clima: oklch(0.827 0.128 195);
+  --spec-biologia: oklch(0.855 0.162 163);
+  --spec-tecnologia: oklch(0.854 0.137 79);
+  --spec-salud: oklch(0.738 0.162 14);
+  --spec-ciencia: oklch(0.958 0.012 271);
+  --background: oklch(0.15 0.021 264);
+  --foreground: oklch(0.958 0.012 271);
+  --card: oklch(0.202 0.034 265);
+  --card-foreground: oklch(0.958 0.012 271);
+  --popover: oklch(0.202 0.034 265);
+  --popover-foreground: oklch(0.958 0.012 271);
+  --primary: oklch(0.931 0.206 125);
+  --primary-foreground: oklch(0.15 0.021 264);
+  --secondary: oklch(0.234 0.041 267);
+  --secondary-foreground: oklch(0.958 0.012 271);
+  --muted: oklch(0.234 0.041 267);
+  --muted-foreground: oklch(0.72 0.041 269);
+  --accent: oklch(0.234 0.041 267);
+  --accent-foreground: oklch(0.931 0.206 125);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.88 0.02 80);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 20%);
+  --ring: oklch(0.931 0.206 125);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -154,5 +170,45 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+}
+
+/* Observatorio: ornamentos y movimiento */
+.bg-dots {
+  background-image: radial-gradient(oklch(1 0 0 / 11%) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 72% 38%, #000 18%, transparent 70%);
+}
+
+.ruler {
+  height: 10px;
+  background-image:
+    repeating-linear-gradient(90deg, oklch(1 0 0 / 30%) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg, oklch(1 0 0 / 50%) 0 1px, transparent 1px 60px);
+  background-size:
+    100% 5px,
+    100% 10px;
+  background-repeat: no-repeat;
+  background-position:
+    0 100%,
+    0 100%;
+}
+
+.ticker {
+  display: inline-flex;
+  gap: 48px;
+  white-space: nowrap;
+  animation: ticker 48s linear infinite;
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker {
+    animation: none;
   }
 }
