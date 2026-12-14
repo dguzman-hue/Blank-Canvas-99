@@ -1,13 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import {
-  Brackets,
-  CategoryArt,
-  HeroOrbit,
-  RegistrationMarks,
-  SectionLabel,
-} from "@/components/ornaments";
+import { Brackets, HeroOrbit, RegistrationMarks, SectionLabel } from "@/components/ornaments";
+import { NewsArt } from "@/components/news-art";
 import { PageShell } from "@/components/site";
 import {
   categories,
@@ -259,7 +254,7 @@ function Index() {
                   item={n}
                   className={`group flex flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-200 hover:-translate-y-1 hover:border-foreground/35 ${big ? "sm:col-span-2" : ""}`}
                 >
-                  <CategoryArt category={n.category} className="h-44 w-full" />
+                  <NewsArt item={n} className="h-44 w-full" />
                   <div className="flex flex-1 flex-col p-6">
                     <span
                       className="font-mono text-[11px] uppercase tracking-[0.12em]"
