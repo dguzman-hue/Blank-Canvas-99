@@ -28,7 +28,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <span className="font-display text-2xl">Nórdica</span>
+        <span className="font-display text-2xl">hola</span>
         <nav className="hidden gap-8 text-sm text-muted-foreground sm:flex">
           <a href="#servicios" className="hover:text-foreground">Servicios</a>
           <a href="#planes" className="hover:text-foreground">Planes</a>
@@ -38,7 +38,7 @@ function Index() {
       </header>
 
       <section className="mx-auto max-w-6xl px-6 pb-24 pt-16 sm:pt-28">
-        <p className="mb-6 text-sm uppercase tracking-[0.2em] text-accent-foreground">Nuevo · 2026</p>
+        <p className="mb-6 text-sm uppercase tracking-[0.2em] text-accent-foreground">Prueba de conexión · GitHub</p>
         <h1 className="font-display max-w-4xl text-5xl leading-[1.05] sm:text-7xl">
           Haz crecer tu idea con <em className="text-primary">calma</em> y claridad.
         </h1>
