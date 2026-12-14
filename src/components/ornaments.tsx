@@ -84,53 +84,135 @@ export function Ruler({ className = "" }: { className?: string }) {
   return <div className={`ruler ${className}`} aria-hidden="true" />;
 }
 
-/** Ilustración orbital del hero. */
+/** Ilustración orbital del hero, animada: cada cuerpo gira a su propio ritmo. */
 export function HeroOrbit() {
+  // Cada planeta vive en un anillo (radio r) y gira alrededor del centro (280, 280).
+  const planets = [
+    { r: 130, size: 7, color: "var(--spec-fisica)", secs: 22, rev: false, start: 200 },
+    { r: 190, size: 6, color: "var(--spec-salud)", secs: 38, rev: true, start: 70 },
+    { r: 190, size: 5, color: "var(--spec-biologia)", secs: 38, rev: true, start: 250 },
+    {
+      r: 250,
+      size: 9,
+      color: "var(--spec-astronomia)",
+      secs: 64,
+      rev: false,
+      start: 330,
+      cross: true,
+    },
+    { r: 250, size: 8, color: "var(--spec-tecnologia)", secs: 90, rev: true, start: 150 },
+  ];
+  const stars = [
+    { x: 60, y: 120, r: 1.6, d: 0 },
+    { x: 150, y: 60, r: 1.2, d: 1.2 },
+    { x: 520, y: 320, r: 1.6, d: 0.6 },
+    { x: 410, y: 520, r: 1.2, d: 2 },
+    { x: 40, y: 260, r: 1.2, d: 1.7 },
+    { x: 300, y: 530, r: 1.6, d: 0.3 },
+  ];
+
   return (
     <svg viewBox="0 0 560 560" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      {/* Anillos fijos */}
       <g fill="none" stroke="oklch(1 0 0 / 14%)">
         <circle cx="280" cy="280" r="250" />
         <circle cx="280" cy="280" r="190" />
         <circle cx="280" cy="280" r="130" />
-        <ellipse cx="280" cy="280" rx="250" ry="92" transform="rotate(-24 280 280)" />
-        <ellipse
-          cx="280"
-          cy="280"
-          rx="190"
-          ry="60"
-          transform="rotate(38 280 280)"
-          stroke="oklch(0.703 0.164 287 / 55%)"
-        />
+      </g>
+
+      {/* Órbitas elípticas que giran muy despacio */}
+      <g className="orb" style={{ animationDuration: "140s" }}>
         <ellipse
           cx="280"
           cy="280"
           rx="250"
           ry="92"
           transform="rotate(-24 280 280)"
+          fill="none"
+          stroke="oklch(1 0 0 / 14%)"
+        />
+      </g>
+      <g className="orb orb-rev" style={{ animationDuration: "100s" }}>
+        <ellipse
+          cx="280"
+          cy="280"
+          rx="190"
+          ry="60"
+          transform="rotate(38 280 280)"
+          fill="none"
+          stroke="oklch(0.703 0.164 287 / 55%)"
+        />
+      </g>
+      <g className="orb orb-rev" style={{ animationDuration: "70s" }}>
+        <ellipse
+          cx="280"
+          cy="280"
+          rx="250"
+          ry="92"
+          transform="rotate(-24 280 280)"
+          fill="none"
           stroke="var(--primary)"
           strokeDasharray="3 7"
           opacity=".55"
         />
       </g>
+
+      {/* Marcas de registro, fijas */}
       <g stroke="oklch(1 0 0 / 35%)" strokeWidth="1.2" fill="none">
         <path d="M8 24V8h16M536 8h16v16M552 536v16h-16M24 552H8v-16" />
-        <path d="M500 172v36M482 190h36" stroke="var(--spec-astronomia)" />
       </g>
+
+      {/* Pulso que sale del núcleo */}
+      <circle
+        className="ping"
+        cx="280"
+        cy="280"
+        r="58"
+        fill="none"
+        stroke="var(--primary)"
+        strokeWidth="1.5"
+      />
       <circle cx="280" cy="280" r="58" fill="var(--card)" stroke="oklch(1 0 0 / 20%)" />
-      <circle cx="280" cy="280" r="20" fill="var(--primary)" />
-      <circle cx="500" cy="190" r="9" fill="var(--spec-astronomia)" />
-      <circle cx="96" cy="372" r="7" fill="var(--spec-fisica)" />
-      <circle cx="352" cy="64" r="6" fill="var(--spec-salud)" />
-      <circle cx="214" cy="498" r="8" fill="var(--spec-tecnologia)" />
-      <circle cx="470" cy="420" r="5" fill="var(--spec-biologia)" />
-      <g fill="var(--foreground)" opacity=".55">
-        <circle cx="60" cy="120" r="1.6" />
-        <path d="M420 96l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" />
-        <circle cx="150" cy="60" r="1.2" />
-        <circle cx="520" cy="320" r="1.6" />
-        <circle cx="410" cy="520" r="1.2" />
-        <circle cx="40" cy="260" r="1.2" />
-        <circle cx="300" cy="530" r="1.6" />
+      <circle className="breathe" cx="280" cy="280" r="20" fill="var(--primary)" />
+
+      {/* Planetas: cada uno con su velocidad */}
+      {planets.map((p) => (
+        <g
+          key={`${p.r}-${p.start}`}
+          className={`orb ${p.rev ? "orb-rev" : ""}`}
+          style={{ animationDuration: `${p.secs}s` }}
+        >
+          <g transform={`rotate(${p.start} 280 280)`}>
+            <circle cx={280 + p.r} cy="280" r={p.size} fill={p.color} />
+            {p.cross && (
+              <path
+                d={`M${280 + p.r} ${280 - 20}v40M${280 + p.r - 20} 280h40`}
+                stroke={p.color}
+                strokeWidth="1.2"
+                fill="none"
+              />
+            )}
+          </g>
+        </g>
+      ))}
+
+      {/* Estrellas que titilan, y una de cuatro puntas */}
+      <g fill="var(--foreground)">
+        {stars.map((st) => (
+          <circle
+            key={`${st.x}-${st.y}`}
+            className="twinkle"
+            cx={st.x}
+            cy={st.y}
+            r={st.r}
+            style={{ animationDelay: `${st.d}s` }}
+          />
+        ))}
+        <path
+          className="twinkle"
+          style={{ animationDelay: "0.9s", animationDuration: "4.5s" }}
+          d="M420 96l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"
+        />
       </g>
     </svg>
   );
