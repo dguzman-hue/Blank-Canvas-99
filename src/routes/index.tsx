@@ -1,9 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Brackets, HeroOrbit, RegistrationMarks, SectionLabel } from "@/components/ornaments";
 import { NewsArt } from "@/components/news-art";
 import { PageShell } from "@/components/site";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   categories,
   formatDate,
@@ -63,6 +70,41 @@ function chip(active: boolean) {
       ? "border-primary bg-primary text-primary-foreground"
       : "border-border hover:border-foreground/40"
   }`;
+}
+
+/** Cuántos titulares se muestran: el resto no aparece. */
+const MAX_HEADLINES = 5;
+
+function FilterMenu({
+  label,
+  current,
+  all,
+  children,
+}: {
+  label: string;
+  current: string | undefined;
+  all: string;
+  children: ReactNode;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={`${chip(Boolean(current))} inline-flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+      >
+        <span
+          className="text-muted-foreground data-[on=true]:text-primary-foreground/70"
+          data-on={Boolean(current)}
+        >
+          {label}:
+        </span>
+        {current ?? all}
+        <ChevronDown className="size-4" aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-44">
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
 const steps = [
@@ -205,38 +247,39 @@ function Index() {
           con su fuente a la vista.
         </h2>
 
-        <div className="flex flex-wrap gap-2">
-          <Link to="/" search={{ fuente }} hash="ultimas" className={chip(!categoria)}>
-            Todas
-          </Link>
-          {categories.map((c) => (
-            <Link
-              key={c}
-              to="/"
-              search={{ categoria: c, fuente }}
-              hash="ultimas"
-              className={chip(categoria === c)}
-            >
-              {c}
-            </Link>
-          ))}
-        </div>
-        <div className="mb-10 mt-3 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm text-muted-foreground">Fuente:</span>
-          <Link to="/" search={{ categoria }} hash="ultimas" className={chip(!fuente)}>
-            Todas
-          </Link>
-          {sources.map((s) => (
-            <Link
-              key={s}
-              to="/"
-              search={{ categoria, fuente: s }}
-              hash="ultimas"
-              className={chip(fuente === s)}
-            >
-              {s}
-            </Link>
-          ))}
+        <div className="mb-10 flex flex-wrap items-center gap-3">
+          <FilterMenu label="Disciplina" current={categoria} all="Todas">
+            <DropdownMenuItem asChild>
+              <Link to="/" search={{ fuente }} hash="ultimas">
+                Todas
+              </Link>
+            </DropdownMenuItem>
+            {categories.map((c) => (
+              <DropdownMenuItem key={c} asChild>
+                <Link to="/" search={{ categoria: c, fuente }} hash="ultimas">
+                  <span
+                    className="mr-2 inline-block size-2 rounded-full"
+                    style={{ background: spectrum[c].color }}
+                  />
+                  {c}
+                </Link>
+              </DropdownMenuItem>
+            ))}
+          </FilterMenu>
+          <FilterMenu label="Fuente" current={fuente} all="Todas">
+            <DropdownMenuItem asChild>
+              <Link to="/" search={{ categoria }} hash="ultimas">
+                Todas
+              </Link>
+            </DropdownMenuItem>
+            {sources.map((s) => (
+              <DropdownMenuItem key={s} asChild>
+                <Link to="/" search={{ categoria, fuente: s }} hash="ultimas">
+                  {s}
+                </Link>
+              </DropdownMenuItem>
+            ))}
+          </FilterMenu>
         </div>
 
         {list.length === 0 ? (
@@ -245,7 +288,7 @@ function Index() {
           </p>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((n, i) => {
+            {list.slice(0, MAX_HEADLINES).map((n, i) => {
               const color = spectrum[n.category].color;
               const big = i === 0;
               return (
