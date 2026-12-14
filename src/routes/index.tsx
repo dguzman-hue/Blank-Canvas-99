@@ -38,7 +38,7 @@ function Index() {
       </header>
 
       <section className="mx-auto max-w-6xl px-6 pb-24 pt-16 sm:pt-28">
-        <p className="mb-6 text-sm uppercase tracking-[0.2em] text-accent-foreground">Nuevo · 2026</p>
+        <p className="mb-6 text-sm uppercase tracking-[0.2em] text-accent-foreground">Prueba de conexión · GitHub</p>
         <h1 className="font-display max-w-4xl text-5xl leading-[1.05] sm:text-7xl">
           Haz crecer tu idea con <em className="text-primary">calma</em> y claridad.
         </h1>
